@@ -163,12 +163,15 @@ export function ContactSection({
           diagnostics,
         };
 
-        // 방법 B: Netlify Functions 사용
-        // 로컬(3000)에서는 8888의 Functions로, 배포/프록시 환경에서는 상대 경로 사용
-        const endpoint =
-          typeof window !== "undefined" && window.location?.port === "3000"
-            ? "http://localhost:8888/.netlify/functions/analyzeImage"
-            : "/.netlify/functions/analyzeImage";
+        // 기본: Next API 사용 (로컬/배포 공통). 필요시 쿼리로 functions=1 지정하면 Netlify Functions 사용
+        const useFunctions =
+          typeof window !== "undefined" &&
+          new URL(window.location.href).searchParams.get("functions") === "1";
+        const endpoint = useFunctions
+          ? (typeof window !== "undefined" && window.location?.port === "3000"
+              ? "http://localhost:8888/.netlify/functions/analyzeImage"
+              : "/.netlify/functions/analyzeImage")
+          : "/api/analyze";
         const response = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
